@@ -8,13 +8,20 @@
 /**
  * Curriculum map block - AMD module.
  *
- * Written in classic AMD (define()/require()) rather than ES modules
+ * Written in classic AMD (define-call / require-call) rather than ES modules
  * (import/export). Reason: this deployment serves amd/src/*.js directly to
  * RequireJS instead of going through a grunt-built amd/build/*.min.js, and
  * RequireJS cannot execute ES import/export syntax on its own - only real
- * define() calls. amd/build/curriculummap(.min).js are kept byte-identical
+ * define-calls. amd/build/curriculummap(.min).js are kept byte-identical
  * to this file for now; if a real `npx grunt amd` build gets set up later,
  * this file can be rewritten to modern ES module syntax.
+ *
+ * NOTE (0.7.1): the module name is given explicitly in the define call below, and
+ * the literal "define" + "(" must not appear anywhere above it (including
+ * comments). Moodle's lib/requirejs.php patches the FIRST occurrence of that
+ * string with the module name; when it hit a comment, the real define call
+ * stayed anonymous and broke the combined AMD bundle (cachejs=on), killing
+ * core JS such as the user menu dropdown and admin tabs site-wide.
  *
  * The cross-tab engine here is a container-scoped port of the standalone
  * HTML prototype (curriculum-map-prototype.html, see project files): same
@@ -28,7 +35,7 @@
  * @copyright  2026 (design collaboration)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['core/ajax', 'core/notification', 'core/pending', 'core/str'], function(Ajax, Notification, Pending, Str) {
+define('block_curriculummap/curriculummap', ['core/ajax', 'core/notification', 'core/pending', 'core/str'], function(Ajax, Notification, Pending, Str) {
 
     var SELECTORS = {
         MODAL_TRIGGER: '[data-region="curriculummap-modal-trigger"]'
